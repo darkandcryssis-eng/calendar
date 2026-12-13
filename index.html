@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru" data-scheme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="color-scheme" content="light dark" />
+  <title>ChronoGlass — 5-минутный календарь для Mac</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme-boot.js"></script>
+</head>
+<body data-wallpaper="rose-lake">
+  <!-- Ambient photographic & atmospheric backdrop for real frosted glass depth -->
+  <div class="ambient-scene" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-horizon"></div>
+    <div class="ambient-light-streaks"></div>
+  </div>
+
+  <!-- Main macOS Frosted Glass Window -->
+  <div class="mac-window" id="macWindow">
+    <!-- Top macOS Titlebar -->
+    <header class="mac-titlebar">
+      <div class="titlebar-left">
+        <div class="app-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">ChronoGlass</span>
+          <span class="brand-badge">Шаг 5 мин · 08:00–00:00</span>
+        </div>
+      </div>
+
+      <div class="titlebar-center">
+        <button class="glass-circle-btn" id="prevDayBtn" title="Предыдущий день (←)" aria-label="Предыдущий день">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="today-pill-btn" id="todayBtn" title="Перейти к сегодняшнему дню (T)">Сегодня</button>
+        <div class="active-date-display" id="headerDateLabel" aria-live="polite"></div>
+        <button class="glass-circle-btn" id="nextDayBtn" title="Следующий день (→)" aria-label="Следующий день">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="titlebar-right">
+        <label class="zoom-control" title="Масштаб шкалы (⌘/Ctrl + колесо или жест щипка)">
+          <svg class="zoom-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="zoom-label">Масштаб</span>
+          <input type="range" id="slotHeightSlider" min="6" max="42" step="1" value="16" aria-label="Масштаб шкалы времени" />
+        </label>
+
+        <button class="glass-chip-btn active" id="toggleFreeHighlightBtn" aria-pressed="true" title="Подсвечивать свободное время на шкале">
+          <span class="free-pulse-dot" aria-hidden="true"></span>
+          <span class="chip-label">Свободные окна</span>
+        </button>
+
+        <div class="wallpaper-switcher" role="group" aria-label="Атмосфера фона">
+          <button class="wp-dot active" data-wp="rose-lake" title="Розовый туман" aria-label="Фон: розовый туман" aria-pressed="true"></button>
+          <button class="wp-dot" data-wp="alpine-mist" title="Альпийское озеро" aria-label="Фон: альпийское озеро" aria-pressed="false"></button>
+          <button class="wp-dot" data-wp="warm-pearl" title="Тёплый жемчуг" aria-label="Фон: тёплый жемчуг" aria-pressed="false"></button>
+        </div>
+
+        <div class="menu-anchor">
+          <button class="glass-circle-btn more-btn" id="moreMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" title="Данные и оформление" aria-label="Данные и оформление">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          </button>
+          <div class="glass-menu hidden" id="moreMenu" role="menu" aria-label="Данные и оформление">
+            <div class="menu-section-title">Данные</div>
+            <button class="menu-item" role="menuitem" data-menu="backup">Сохранить резервную копию (.json)</button>
+            <button class="menu-item" role="menuitem" data-menu="restore">Восстановить из копии…</button>
+            <button class="menu-item" role="menuitem" data-menu="ics">Экспорт дня в Календарь (.ics)</button>
+            <div class="menu-separator" role="separator"></div>
+            <div class="menu-section-title">Оформление</div>
+            <div class="appearance-segment" role="radiogroup" aria-label="Оформление">
+              <button role="radio" data-appearance="auto" aria-checked="true">Авто</button>
+              <button role="radio" data-appearance="light" aria-checked="false">Светлое</button>
+              <button role="radio" data-appearance="dark" aria-checked="false">Тёмное</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <!-- Main 3-Column Content -->
+    <main class="workspace-grid">
+      <!-- LEFT PANEL: Draggable Tactile Dark Neon Pins -->
+      <aside class="pins-dock glass-panel" aria-label="Палитра пинов">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Пины планов</h2>
+            <p class="panel-subtitle">Перетащите на шкалу или кликните — пин встанет в ближайшее свободное окно</p>
+          </div>
+          <button class="mini-glass-btn" id="addCustomTemplateBtn" title="Добавить свой шаблон пина">+ Шаблон</button>
+        </div>
+
+        <div class="pins-palette" id="pinsPalette" role="list"></div>
+
+        <details class="dock-footer-tip" id="tipsDetails">
+          <summary>Подсказки и горячие клавиши</summary>
+          <div class="tip-row"><span class="tip-key">Протянуть</span><span class="tip-desc">по пустой шкале — создать пин нужной длины</span></div>
+          <div class="tip-row"><span class="tip-key">Двойной клик</span><span class="tip-desc">по шкале — пин на 30 мин</span></div>
+          <div class="tip-row"><span class="tip-key">Края пина</span><span class="tip-desc">тяните, чтобы изменить время</span></div>
+          <div class="tip-row"><span class="tip-key"><kbd>⌘</kbd><kbd>Z</kbd></span><span class="tip-desc">отменить, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> — вернуть</span></div>
+          <div class="tip-row"><span class="tip-key"><kbd>←</kbd><kbd>→</kbd> <kbd>T</kbd></span><span class="tip-desc">дни, сегодня</span></div>
+          <div class="tip-row"><span class="tip-key"><kbd>⌥</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span class="tip-desc">сдвинуть пин на 5 мин, с <kbd>⇧</kbd> — длину</span></div>
+          <div class="tip-row"><span class="tip-key"><kbd>⌘</kbd><kbd>D</kbd> <kbd>⌫</kbd></span><span class="tip-desc">дублировать, удалить пин</span></div>
+        </details>
+      </aside>
+
+      <!-- CENTER PANEL: 08:00 to 00:00 Every-5-Minutes Timeline & Free Time Illuminator -->
+      <section class="timeline-stage glass-panel" aria-label="Шкала дня">
+        <div class="day-balance-bar">
+          <div class="balance-stats">
+            <div class="stat-pill stat-free">
+              <span class="stat-dot free" aria-hidden="true"></span>
+              <span class="stat-caption">Свободно:</span>
+              <strong id="totalFreeLabel">16 ч</strong>
+              <span class="stat-share" id="freeShareLabel">100%</span>
+            </div>
+            <div class="stat-pill stat-busy">
+              <span class="stat-dot busy" aria-hidden="true"></span>
+              <span class="stat-caption">Запланировано:</span>
+              <strong id="totalBusyLabel">0 мин</strong>
+            </div>
+          </div>
+
+          <div class="quick-jump-row">
+            <div class="jump-buttons" role="group" aria-label="Быстрый переход по времени">
+              <button class="jump-btn jump-now" id="jumpNowBtn" title="К текущему времени">Сейчас</button>
+              <button class="jump-btn" data-jump-min="480">08:00</button>
+              <button class="jump-btn" data-jump-min="720">12:00</button>
+              <button class="jump-btn" data-jump-min="960">16:00</button>
+              <button class="jump-btn" data-jump-min="1200">20:00</button>
+            </div>
+            <div class="day-actions">
+              <button class="subtle-action-btn" id="exportIcsBtn" title="Экспортировать день в Календарь Apple (.ics)">Экспорт .ics</button>
+              <button class="subtle-action-btn danger-hover" id="clearDayBtn" title="Удалить все пины текущего дня (можно отменить)">Очистить день</button>
+            </div>
+          </div>
+
+          <div class="day-minimap-wrap">
+            <span class="minimap-time">08:00</span>
+            <div class="day-minimap" id="dayMinimap" role="button" tabindex="0" aria-label="Карта дня: кликните, чтобы перейти ко времени" title="Карта дня 08:00 — 00:00 (кликните для перехода)">
+              <div class="minimap-viewport" id="minimapViewport" aria-hidden="true"></div>
+              <div class="minimap-segs" id="minimapSegs"></div>
+            </div>
+            <span class="minimap-time">00:00</span>
+          </div>
+        </div>
+
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-canvas" id="timelineCanvas">
+            <div class="time-ruler" id="timeRuler" aria-hidden="true"></div>
+
+            <div class="timeline-track" id="timelineTrack">
+              <div class="grid-layer" id="gridLayer"></div>
+              <div class="slot-hover hidden" id="slotHover" aria-hidden="true"><span id="slotHoverLabel"></span></div>
+              <div class="free-windows-layer" id="freeWindowsLayer" aria-hidden="true"></div>
+              <div class="placed-pins-layer" id="placedPinsLayer"></div>
+              <div class="drop-preview-ghost hidden" id="dropPreviewGhost" aria-hidden="true">
+                <div class="ghost-badge" id="ghostBadge"></div>
+              </div>
+              <div class="now-needle hidden" id="nowNeedle" aria-hidden="true">
+                <span class="now-time-pill" id="nowTimePill"></span>
+                <span class="now-line"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Month Calendar & Free Windows Summary -->
+      <aside class="month-sidebar glass-panel" aria-label="Календарь месяца и обзор свободного времени">
+        <div class="month-card">
+          <div class="month-header">
+            <button class="month-nav-btn" id="prevMonthBtn" aria-label="Предыдущий месяц">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="month-title-block">
+              <h2 class="month-name" id="monthNameLabel"></h2>
+              <span class="month-year" id="monthYearLabel"></span>
+            </div>
+            <button class="month-nav-btn" id="nextMonthBtn" aria-label="Следующий месяц">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="weekdays-row" aria-hidden="true">
+            <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+          </div>
+
+          <div class="month-days-grid" id="monthDaysGrid"></div>
+        </div>
+
+        <div class="featured-glass-card" id="featuredEventCard" aria-live="polite">
+          <div class="featured-icon-box" id="featuredIconBox" aria-hidden="true">✦</div>
+          <div class="featured-info">
+            <span class="featured-category" id="featuredCategory"></span>
+            <h3 class="featured-title" id="featuredTitle"></h3>
+            <p class="featured-desc" id="featuredDesc"></p>
+          </div>
+        </div>
+
+        <div class="free-windows-panel">
+          <div class="free-panel-header">
+            <h3>Свободные окна</h3>
+            <span class="free-panel-sub" id="freeWindowsCount"></span>
+          </div>
+          <div class="free-windows-list" id="freeWindowsList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Floating Drag Proxy (follows cursor when dragging from left palette) -->
+  <div class="floating-drag-proxy hidden" id="floatingDragProxy" aria-hidden="true"></div>
+
+  <!-- Custom Template Modal -->
+  <div class="modal-backdrop hidden" id="templateModal">
+    <form class="glass-modal" id="templateForm" role="dialog" aria-modal="true" aria-labelledby="tplModalTitle" novalidate>
+      <h3 id="tplModalTitle">Новый шаблон пина</h3>
+      <p class="modal-sub">Он появится в левой панели для быстрого добавления</p>
+      <label class="modal-field">
+        <span>Название</span>
+        <input type="text" id="tplTitleInput" placeholder="Например: Английский / Чтение" maxlength="36" autocomplete="off" />
+      </label>
+      <label class="modal-field">
+        <span>Длительность по умолчанию</span>
+        <select id="tplDurationSelect">
+          <option value="5">5 минут</option>
+          <option value="10">10 минут</option>
+          <option value="15">15 минут</option>
+          <option value="20">20 минут</option>
+          <option value="25">25 минут</option>
+          <option value="30" selected>30 минут</option>
+          <option value="45">45 минут</option>
+          <option value="60">1 час</option>
+          <option value="90">1 ч 30 мин</option>
+          <option value="120">2 часа</option>
+        </select>
+      </label>
+      <div class="modal-field">
+        <span id="tplColorLabel">Неоновый акцент</span>
+        <div class="color-swatches" id="tplColorSwatches" role="radiogroup" aria-labelledby="tplColorLabel"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="subtle-action-btn" id="cancelTplBtn">Отмена</button>
+        <button type="submit" class="primary-glass-btn" id="saveTplBtn">Добавить пин</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast notifications (undo etc.) -->
+  <div class="toast-host" id="toastHost" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

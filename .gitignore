@@ -1,0 +1,10 @@
+node_modules/
+dist/
+macos/.build/
+macos/WebBundle/
+macos/ChronoGlass.xcodeproj/
+macos/App/Info.plist
+macos/Widget/Info.plist
+macos/App/ChronoGlass.entitlements
+macos/Widget/ChronoGlassWidget.entitlements
+.DS_Store

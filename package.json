@@ -1,0 +1,42 @@
+{
+  "name": "chrono-glass-mac",
+  "productName": "ChronoGlass",
+  "version": "1.1.0",
+  "description": "Премиальный macOS-календарь с шагом 5 минут (08:00–00:00), визуализацией свободного времени и неоновыми пинами",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.chronoglass.calendar",
+    "productName": "ChronoGlass",
+    "files": [
+      "main.js",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "theme-boot.js",
+      "manifest.webmanifest",
+      "sw.js",
+      "icons/**",
+      "fonts/**"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "darkModeSupport": true,
+      "icon": "build/icon.png"
+    },
+    "directories": {
+      "buildResources": "build"
+    }
+  }
+}
