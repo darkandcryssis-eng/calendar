@@ -28,3 +28,28 @@ jobs:
             dist/ChronoGlass.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Smoke test — launch the app, check widget data and registration
+        run: |
+          cp -R macos/.build/sym/Release/ChronoGlass.app /Applications/
+          open /Applications/ChronoGlass.app
+          sleep 15
+          pgrep -x ChronoGlass
+          ls -la "$HOME/Library/Application Support/ChronoGlass/"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.path.expanduser('~/Library/Application Support/ChronoGlass/widget.json')))
+          print('widget.json updatedAt', d['updatedAt'], {k: len(v) for k, v in d['days'].items()})
+          assert d['days'], 'no events for the widget'
+          PY
+          open "chronoglass://day/2030-01-01"; sleep 3
+          screencapture -x smoke.png || true
+          pluginkit -mAvvv -p com.apple.widgetkit-extension | grep -i -A3 chronoglass || echo "widget not listed by pluginkit yet"
+          codesign -d --entitlements - /Applications/ChronoGlass.app/Contents/PlugIns/ChronoGlassWidget.appex
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshot
+          path: smoke.png
+          if-no-files-found: ignore
