@@ -35,7 +35,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.contentView = web.webView
         web.applyScheme(dark: NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
 
-        if !window.setFrameUsingName("ChronoGlassMain") { window.center() }
+        if !window.setFrameUsingName("ChronoGlassMain") {
+            // First launch: fit the window to the screen (MacBook Air 13" included)
+            if let visible = NSScreen.main?.visibleFrame {
+                let w = min(1440, max(window.minSize.width, visible.width * 0.94))
+                let h = min(900, max(window.minSize.height, visible.height * 0.94))
+                window.setFrame(NSRect(x: visible.midX - w / 2, y: visible.midY - h / 2, width: w, height: h), display: false)
+            } else {
+                window.center()
+            }
+        }
         window.setFrameAutosaveName("ChronoGlassMain")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
